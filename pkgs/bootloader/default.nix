@@ -1,13 +1,13 @@
  { settings, pkgs, config, ... }:
 
 {
-  boot.loader.efi.canTouchEfiVariables = false;
-  boot.loader.grub = {
+  boot.loader = {
+  grub = {
     enable = true;
+    device = "nodev"; # "nodev" is used for UEFI
     efiSupport = true;
-    device = "nodev";  # Important for UEFI-only install
-    efiInstallAsRemovable = true;  # Optional fallback install location
-
+    };
+  efi.canTouchEfiVariables = true;
   };
 }
 

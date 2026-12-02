@@ -41,7 +41,7 @@ in
 {
 
   environment.systemPackages = with pkgs; [
-    nodePackages.prettier
+    prettier
     black
     stylua
     rust-analyzer

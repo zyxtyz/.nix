@@ -21,11 +21,7 @@ rec {
     "stylix"
     "nixvim"
     "bootloader"
-    "mpd"
-    "spicetify"
-    "swaync"
-    "xplr"
-    #"sway"
+
   ];
 
 }

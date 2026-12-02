@@ -1,99 +1,95 @@
-{ config, pkgs, lib, settings, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  settings,
+  ...
+}:
 
 {
   home-manager.users.${settings.userName} = {
     wayland.windowManager.hyprland = {
-    enable = true;
-    settings = {
-      monitor = [ "${settings.monitor.name}, ${settings.monitor.resolution}@${settings.monitor.hz}, 0x0, ${settings.monitor.scale}" ];
+      enable = true;
+      configType = "lua";
 
-      exec-once = [
-        "wpaperd"
-	"mpd"
-	];
+      extraConfig = ''
+                local mod = "SUPER"
+                local browser = "${settings.browser}"
+                local term = "${settings.terminal}"
+                local filemanager = 'kitty zsh -c "xplr"'
+                local menu = "rofi -show drun"
+                hl.monitor({
+                  output = "${settings.monitor.name}",
+                  mode = "${settings.monitor.resolution}@${settings.monitor.hz}",
+                  position = "0x0",
+                  scale = ${toString settings.monitor.scale},
+                })
 
-      general = {
-        gaps_in = 6;
-        gaps_out = 20;
-        border_size = 0;   
-	};
+                hl.on("hyprland.start", function()
+                  hl.exec_cmd("wpaperd")
+                  hl.exec_cmd("mpd")
+                end)
 
-      decoration = {
-        rounding = 5;
-        active_opacity = "1.0";
-        inactive_opacity = "1.0";
-        fullscreen_opacity = "1.0";
-        #blur = {
-					#  xray = false;
-					#  passes = 4;
-					#  size = 1;
-					#};
-	
+                hl.config({
+                  general = {
+                    gaps_in = 6,
+                    gaps_out = 20,
+                    border_size = 0,
+                  },
+                  decoration = {
+                    rounding = 5,
+                    active_opacity = 1.0,
+                    inactive_opacity = 1.0,
+                    fullscreen_opacity = 1.0,
+                    -- blur = {
+                    --   xray = false,
+                    --   passes = 4,
+                    --   size = 1,
+                    -- },
+                  },
+                  misc = {
+                    disable_hyprland_logo = true,
+                  },
+                })
 
-	};
+                -- App & utility binds
+                hl.bind(mod .. " + Return", hl.dsp.exec_cmd(term))
+                hl.bind(mod .. " + R", hl.dsp.exec_cmd(menu)) 
+                hl.bind(mod .. " + B", hl.dsp.exec_cmd(browser))
+                hl.bind(mod .. " + K", hl.dsp.window.close())
+        	hl.bind(mod .. " + SHIFT + K", hl.dsp.window.kill())
+                hl.bind(mod .. " + F", hl.dsp.window.fullscreen())
+                hl.bind(mod .. " + D", hl.dsp.exec_cmd("vesktop"))
+                hl.bind("CONTROL + SHIFT + M", hl.dsp.exec_cmd("spotify"))
+                hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd("hyprshot -z s --clipboard-only -m region"))
+                hl.bind(mod .. " + N", hl.dsp.exec_cmd(filemanager))
+                hl.bind(mod .. " + Delete", hl.dsp.exit())
+                hl.bind(mod .. " + Tab", hl.dsp.exec_cmd("swaync-client -t"))
+                hl.bind(mod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 
-      misc = {
-        disable_hyprland_logo = true;
-      };
+                -- Focus movement
+                hl.bind(mod .. " + Left", hl.dsp.focus({ direction = "left" }))
+                hl.bind(mod .. " + Right", hl.dsp.focus({ direction = "right" }))
+                hl.bind(mod .. " + Up", hl.dsp.focus({ direction = "up" }))
+                hl.bind(mod .. " + Down", hl.dsp.focus({ direction = "down" }))
 
-      
-        "$mod" = "SUPER";
-        "$browser" = "${settings.browser}";
-        "$term" = "${settings.terminal}";
-        "$filemanager" = "kitty zsh -c \"xplr\"";
-      source = [
-		
-      ];
+                -- Workspaces 1-10
+                for i = 1, 9 do
+                  local ws = tostring(i)
+                  hl.bind(mod .. " + " .. ws, hl.dsp.focus({ workspace = i }))
+                  hl.bind(mod .. " + SHIFT + " .. ws, hl.dsp.window.move({ workspace = i }))
+                end
+                hl.bind(mod .. " + 0", hl.dsp.focus({ workspace = 10 }))
+                hl.bind(mod .. " + SHIFT + 0", hl.dsp.window.move({ workspace = 10 }))
 
-      bind = [
-        " $mod, Return, exec, $term"
-        " $mod, R, exec, $menu"
-        " $mod, B, exec, $browser"
-        " $mod, K, killactive,"
-        " $mod, F, fullscreen,"
-        " $mod, D, exec, vesktop"
-	" CONTROL SHIFT, M, exec, spotify"
-        " $mod SHIFT, S, exec, hyprshot -z s --clipboard-only -m region"
-        " $mod, N, exec, $filemanager"
-        " $mod, DELETE, exit,"
-	" $mod, TAB, exec, swaync-client -t"
-        " $mod, V, togglefloating,"
-        " $mod, Left, movefocus, l"
-        " $mod, Right, movefocus, r"
-        " $mod, Up, movefocus, u"
-        " $mod, Down, movefocus, d"
-        " $mod, 1, workspace, 1"
-        " $mod, 2, workspace, 2"
-        " $mod, 3, workspace, 3"
-        " $mod, 4, workspace, 4"
-        " $mod, 5, workspace, 5"
-        " $mod, 6, workspace, 6"
-        " $mod, 7, workspace, 7"
-        " $mod, 8, workspace, 8"
-        " $mod, 9, workspace, 9"
-        " $mod, 0, workspace, 10"
-        " $mod SHIFT, 1, movetoworkspace, 1"
-        " $mod SHIFT, 2, movetoworkspace, 2"
-        " $mod SHIFT, 3, movetoworkspace, 3"
-        " $mod SHIFT, 4, movetoworkspace, 4"
-        " $mod SHIFT, 5, movetoworkspace, 5"
-        " $mod SHIFT, 6, movetoworkspace, 6"
-        " $mod SHIFT, 7, movetoworkspace, 7"
-        " $mod SHIFT, 8, movetoworkspace, 8"
-        " $mod SHIFT, 9, movetoworkspace, 9"
-        " $mod SHIFT, 0, movetoworkspace, 10"
-      ];
-      binde = [
-	" , XF86AudioRaiseVolume, exec, wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"
-	" , XF86AudioLowerVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
-	];
-      bindm = [
-        "$mod, mouse:272, movewindow"
-        "$mod, mouse:273, resizewindow"
-      ];
-	};
+                -- Media volume keys (repeating)
+                hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"), { repeating = true })
+                hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), { repeating = true })
+
+                -- Mouse move / resize binds
+                hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
+                hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+      '';
+    };
   };
- };
-
-
 }

@@ -10,11 +10,7 @@
 			enable = true;
 		};
 		plugins = {
-			treesitter = {
-				enable = true;
-				settings.indent.enable = true;
-				nixvimInjections = true;
-			};		
+			
 			treesitter-context = {enable = false;};
 
     			treesitter-refactor = {

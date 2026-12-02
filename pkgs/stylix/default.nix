@@ -10,7 +10,9 @@
   environment.systemPackages = with pkgs; [ adwaita-icon-theme ];
   stylix = {
     enable = true;
-    image = ./transparent_1x1.png;
+    autoEnable = true;
+    image = ../../wallpapers/lines.png;
+
     fonts = {
       serif = {
         package = pkgs.nerd-fonts.jetbrains-mono;
